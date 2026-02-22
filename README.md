@@ -13,58 +13,87 @@ Cara, se você é dev e trabalha com Node.js, você já sabe o drama: essas past
 
 O **Node Knife** é um limpador turbinado que:
 - 🔍 Vasculha seu PC inteiro procurando essas node_modules perdidas
-- 📊 Mostra quanto espaço cada uma tá ocupando (pra você chorar)
-- 🚀 Deleta tudo em paralelo (4 threads trabalhando que nem condenado)
-- 🎨 Faz isso tudo com uma interface coloridinha e bonitinha
+- 📊 Mostra uma tabela com tamanho de cada pasta (ordenada do maior pro menor)
+- 🎯 Permite escolher quais pastas quer remover (ou remove tudo de uma vez)
+- 🚀 Deleta tudo em paralelo (threads configuráveis)
+- 👀 Tem modo prévia (dry-run) pra você ver antes de deletar
+- 🖥️ Funciona em Windows, Linux e macOS
 
 ## Como usar essa maravilha?
 
-### 1. Primeiro, instala as dependências:
-```bash
-pip install -r requirements.txt
-```
-
-### 2. Roda o script:
+### Modo interativo (do jeitão clássico):
 ```bash
 python app.py
 ```
 
-### 3. Segue o roteiro:
-- O script vai perguntar onde estão seus projetos
-- Se não souber, só aperta Enter que ele usa a pasta Documents
-- Confirma se quer continuar (última chance de desistir!)
-- Senta e relaxa enquanto ele faz a faxina
+O script vai te guiar passo a passo: pede o diretório, mostra a tabela e deixa você escolher o que apagar.
 
-## Exemplo de uso:
+### Modo direto com argumentos:
+```bash
+# Prévia sem deletar nada
+python app.py --path ~/projetos --dry-run
+
+# Remove tudo sem perguntar (modo automação)
+python app.py --path C:\dev\projetos --yes
+
+# Usando 8 threads pra ir mais rápido
+python app.py -p ~/projetos -w 8 -y
+
+# Ver a versão
+python app.py --version
+```
+
+### Argumentos disponíveis:
+
+| Argumento | Atalho | Descrição |
+|-----------|--------|-----------|
+| `--path`  | `-p`   | Diretório onde estão seus projetos |
+| `--dry-run` | `-d` | Mostra o que seria removido sem deletar nada |
+| `--workers` | `-w` | Número de threads paralelas (padrão: 4) |
+| `--yes`   | `-y`   | Pula confirmações e remove tudo |
+| `--version` | `-v` | Mostra a versão |
+
+### Seleção interativa:
+
+Depois do scan, aparece uma tabela numerada. Você pode selecionar assim:
 
 ```
-📁 Informe o diretório onde estão seus projetos Node.js:
-   (Pressione Enter para usar: C:\Users\Lucas\Documents)
-📂 Caminho: C:\dev\projetos
+🎯 Seleção: all          → remove tudo
+🎯 Seleção: 1,3,5        → remove apenas as pastas 1, 3 e 5
+🎯 Seleção: 1-10         → remove as pastas de 1 a 10
+🎯 Seleção: 1,3-5,8      → mistura de individual e range
+```
 
-🎯 Diretório alvo: C:\dev\projetos
+## Exemplo de saída:
 
-⚠️  Deseja continuar? (s/n): s
+```
+============================================================
+  #     Tamanho  Caminho
+============================================================
+    1     1.20 GB  C:\dev\meu-monorepo\node_modules
+    2   714.70 MB  C:\dev\crm\node_modules
+    3   559.26 MB  C:\dev\dashboard\node_modules
+    4   457.03 MB  C:\dev\app-web\node_modules
+    5     4.02 MB  C:\dev\util\node_modules
+============================================================
+  Total: 2.90 GB em 5 pasta(s)
 
-⏳ Escaneando diretórios...
-📂 Base: C:\dev\projetos
+Quais pastas deseja remover?
+  Exemplos: all | 1,3,5 | 1-5 | 2,4-8,10
+🎯 Seleção: 1-3
 
-✓ Encontrado: C:\dev\projetos\meu-app\node_modules
-✓ Encontrado: C:\dev\projetos\outro-projeto\node_modules
-
-🎯 Total encontrado: 2 pasta(s)
-
-🚀 Iniciando remoção em paralelo (4 threads)...
+  [██████████████████████████████] 3/3 (100%)
 
 ============================================================
 📊 RESUMO DA OPERAÇÃO
 ============================================================
 
-✅ Pastas removidas: 2
-💾 Espaço liberado: 1.2 GB
-⏱️  Tempo total: 45.32s
+  ✅ Pastas removidas: 3
+  💾 Espaço liberado: 2.46 GB
+  ⏱️  Tempo total: 42.15s
 
-✨ Operação finalizada!
+  ✨ Operação finalizada!
+============================================================
 ```
 
 ## ⚠️ Avisos importantes:
@@ -72,11 +101,24 @@ python app.py
 - **NÃO** deleta seus arquivos de código (package.json, src/, etc.)
 - **SÓ** remove as pastas `node_modules`
 - Depois de rodar, é só fazer `npm install` nos projetos pra baixar tudo de novo
-- Testado no Windows (se você usa Linux, se vira aí)
+- Funciona em Windows, Linux e macOS
 
-## Por que fiz isso?
+## Estrutura do projeto:
 
-Porque cansei de ver meu SSD chorando com 30GB de `node_modules` espalhadas. Agora toda semana eu rodo esse script e libero uns bons GBs de espaço.
+```
+Node-Knife/
+  app.py                  # Ponto de entrada
+  node_knife/
+    __init__.py           # Versão do pacote
+    cli.py                # Argumentos e fluxo interativo
+    scanner.py            # Busca de node_modules
+    remover.py            # Remoção paralela (rmdir no Windows)
+    display.py            # Saída formatada e thread-safe
+    utils.py              # Funções auxiliares
+  requirements.txt
+  .gitignore
+  README.md
+```
 
 ## Contribuições
 
